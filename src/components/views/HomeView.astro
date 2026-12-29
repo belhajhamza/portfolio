@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import portraitImg from '../../assets/hamza-portrait.jpg';
 import { getCollection } from 'astro:content';
 import { getLocalePath, ui, type Locale } from '../../i18n/ui';
 import { profile, proofMetrics, siteLinks } from '../../data/profile';
@@ -224,46 +226,67 @@ const projects = allProjects.sort((a, b) => a.data.order - b.data.order);
   <!-- Contact CTA -->
   <section id="contact" class="border-t border-[var(--border)] bg-[var(--surface-muted)]">
     <div class="mx-auto max-w-5xl px-5 py-18 sm:px-8 sm:py-22">
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-10">
-        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--accent)]">
-          {t.sections.contactEyebrow}
-        </p>
-        <h2 class="mt-2 max-w-2xl text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
-          {t.sections.contactTitle}
-        </h2>
-        <p class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--ink-muted)]">
-          {t.sections.contactSubtitle}
-        </p>
-        <div class="mt-7 flex flex-wrap gap-3">
-          <a
-            href={`mailto:${siteLinks.email}`}
-            class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-strong)] dark:text-[#0c1214]"
-          >
-            {t.sections.emailBtn}
-          </a>
-          <a
-            href={cvHref}
-            class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            {t.sections.cvBtn}
-          </a>
-          <a
-            href={siteLinks.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--ink-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            {t.sections.linkedinBtn}
-          </a>
-          <a
-            href={siteLinks.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--ink-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            {t.sections.githubBtn}
-          </a>
+      <div class="grid items-center gap-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 sm:p-10 md:grid-cols-[1fr_240px] lg:grid-cols-[1fr_260px] lg:gap-12">
+        <div>
+          <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--accent)]">
+            {t.sections.contactEyebrow}
+          </p>
+          <h2 class="mt-2 max-w-2xl text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
+            {t.sections.contactTitle}
+          </h2>
+          <p class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--ink-muted)]">
+            {t.sections.contactSubtitle}
+          </p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a
+              href={`mailto:${siteLinks.email}`}
+              class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-strong)] dark:text-[#0c1214]"
+            >
+              {t.sections.emailBtn}
+            </a>
+            <a
+              href={cvHref}
+              class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {t.sections.cvBtn}
+            </a>
+            <a
+              href={siteLinks.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--ink-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {t.sections.linkedinBtn}
+            </a>
+            <a
+              href={siteLinks.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--ink-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {t.sections.githubBtn}
+            </a>
+          </div>
         </div>
+
+        <figure class="order-first mx-auto w-48 sm:w-56 md:order-last md:w-full">
+          <div class="aspect-[4/5] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] shadow-sm">
+            <Image
+              src={portraitImg}
+              alt={`${data.name} — ${t.hero.eyebrow}`}
+              widths={[320, 520, 720]}
+              sizes="(max-width: 767px) 224px, 260px"
+              format="webp"
+              quality={85}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover object-top"
+            />
+          </div>
+          <figcaption class="mt-2.5 text-center font-mono text-[11px] text-[var(--ink-subtle)] md:text-right">
+            {data.name} · Erfurt, DE
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
