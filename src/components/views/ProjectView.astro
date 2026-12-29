@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchitectureDiagram from '../ArchitectureDiagram.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import { getLocalePath, ui, type Locale } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'projects'>;
+}
+
+const { locale, entry } = Astro.props;
+const { Content } = await render(entry);
+const t = ui[locale];
+const homeHref = getLocalePath(locale, '/');
+
+const statusStyle =
+  entry.data.status === 'shipped'
+    ? 'background: var(--status-shipped-bg); color: var(--status-shipped-ink);'
+    : entry.data.status === 'in_progress'
+      ? 'background: var(--status-progress-bg); color: var(--status-progress-ink);'
+      : 'background: var(--status-blueprint-bg); color: var(--status-blueprint-ink);';
+---
+
+<BaseLayout locale={locale} title={`${entry.data.title} — Hamza Belhaj`} description={entry.data.summary}>
+  <article class="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
+    <a
+      href={`${homeHref}#projects`}
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-muted)] transition hover:text-[var(--accent)]"
+    >
+      ← {t.caseStudy.allStudies}
+    </a>
+
+    <header class="mt-8 border-b border-[var(--border)] pb-8">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--accent)]">
+          0{entry.data.order} · {entry.data.category}
+        </span>
+        <span
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium"
+          style={statusStyle}
+        >
+          {entry.data.statusLabel}
+        </span>
+        <span class="font-mono text-xs text-[var(--ink-subtle)]">{entry.data.timeframe}</span>
+      </div>
+
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+        {entry.data.title}
+      </h1>
+      <p class="mt-2 text-lg font-medium text-[var(--accent)]">{entry.data.subtitle}</p>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-[var(--ink-muted)]">{entry.data.summary}</p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        {entry.data.repoUrl ? (
+          <a
+            href={entry.data.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--accent-strong)] dark:text-[#0c1214]"
+          >
+            {t.caseStudy.repoLink} ↗
+          </a>
+        ) : (
+          <span class="inline-flex items-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 font-mono text-xs text-[var(--ink-subtle)]">
+            {t.caseStudy.repoPending}
+          </span>
+        )}
+        {entry.data.demoUrl ? (
+          <a
+            href={entry.data.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            {t.caseStudy.demoLink} ↗
+          </a>
+        ) : (
+          <span class="inline-flex items-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 font-mono text-xs text-[var(--ink-subtle)]">
+            {t.caseStudy.demoPending}
+          </span>
+        )}
+      </div>
+    </header>
+
+    <!-- Highlights + Stack grid -->
+    <section class="mt-8 grid gap-5 md:grid-cols-[1.5fr_1fr]">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
+          {t.caseStudy.highlights}
+        </h2>
+        <ul class="mt-3 list-disc space-y-2 pl-4 text-sm leading-relaxed text-[var(--ink-muted)]">
+          {entry.data.highlights.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
+          {t.caseStudy.stack}
+        </h2>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          {entry.data.stack.map((tech) => (
+            <span class="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 font-mono text-xs text-[var(--ink)]">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Diagram -->
+    <section class="mt-8">
+      <h2 class="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
+        {t.caseStudy.architecture}
+      </h2>
+      <ArchitectureDiagram type={entry.data.diagram} />
+    </section>
+
+    <!-- Case study MDX prose -->
+    <div class="case-prose mt-4">
+      <Content />
+    </div>
+
+    <div class="mt-14 border-t border-[var(--border)] pt-6">
+      <a
+        href={homeHref}
+        class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)] transition hover:underline"
+      >
+        ← {t.caseStudy.backHome}
+      </a>
+    </div>
+  </article>
+</BaseLayout>

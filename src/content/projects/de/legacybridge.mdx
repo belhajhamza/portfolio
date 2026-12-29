@@ -1,0 +1,62 @@
+---
+projectKey: "legacybridge"
+locale: "de"
+order: 2
+title: "LegacyBridge"
+subtitle: "COBOL-/Fixed-Width-Batch-zu-REST-Integrationsgateway"
+category: "Enterprise-Integration · Flaggschiff"
+status: "blueprint"
+statusLabel: "Konzept / Nächster Bau"
+timeframe: "Ziel: Q1 2027"
+summary: "Ein Clean-Room-Integrationsgateway nach realen HR-/Payroll-Modernisierungsanforderungen: Fixed-Width-Legacy-Datensätze hinter versionierten OpenAPI-REST-Endpunkten mit Idempotenz, Retry/DLQ, Audit-Log und React-/TypeScript-Dashboard."
+highlights:
+  - "Zeigt eine Anti-Corruption-Layer-Architektur zur Trennung von Legacy-Formaten und modernen Domain-APIs."
+  - "Integrierte Zuverlässigkeit: Idempotenz-Keys, Transactional Outbox, exponentielle Retries und DLQ-Replay."
+  - "Rollenbasierte Zugriffskontrolle (JWT/RBAC) und OpenTelemetry-Tracing für jeden Importlauf."
+  - "Operations-UI zur Prüfung von Sync-Jobs, fehlerhaften Zeilen, Validierungsdetails und sicherem Replay."
+stack:
+  - "Java 21 / 25 LTS"
+  - "Spring Boot 4"
+  - "Spring Security"
+  - "PostgreSQL"
+  - "React 19"
+  - "TypeScript"
+  - "OpenAPI 3.1"
+  - "OpenTelemetry"
+  - "Testcontainers"
+  - "Docker"
+diagram: "legacybridge"
+---
+
+> **Transparenzhinweis:** **LegacyBridge** ist mein Flaggschiff-Architekturkonzept, inspiriert von realen Integrationsaufgaben zwischen COBOL-Systemen und REST-APIs bei Sopra HR Software. **Es werden keinerlei proprietärer Code, interne Schemata oder Kundendaten verwendet.** Alle HR-/Payroll-Datensätze werden synthetisch erzeugt.
+
+## Problem & Kontext
+
+In Banken, Versicherungen, Lohnabrechnung und dem öffentlichen Sektor in Europa laufen Kernsysteme weiterhin zuverlässig auf COBOL- oder Batch-Plattformen. Eine komplette Ablösung über Nacht ist zu riskant — daher kapseln Teams diese Kerne zunächst über moderne Integrationsgateways.
+
+Die eigentliche Schwierigkeit in der Praxis ist selten *„JSON aus einem Endpunkt liefern“*. Entscheidend sind **fehlerhafte Alt-Datensätze, doppelte Batch-Lieferungen, Teilausfälle, Revisionssicherheit und sicheres erneutes Einspielen (Replay)**.
+
+## Architekturziele
+
+1. **Anti-Corruption Layer (ACL):** Überführt positionsbasierte Fixed-Width-Sätze in streng typisierte Domain-DTOs mit klaren Fehlermeldungen — Legacy-Eigenheiten dringen nicht nach außen.
+2. **Idempotenter Import:** Deterministische Prüfsummen pro Datensatz und Batch verhindern doppelte Änderungen bei erneutem Upload.
+3. **Fehlerisolation:** Gültige Zeilen werden sauber übernommen; fehlerhafte Zeilen landen mit exaktem Spalten-Offset und Fehlerursache in einer **Dead-Letter-Queue (DLQ)**.
+4. **Betriebstransparenz:** Ein schlankes React-/TypeScript-Dashboard zeigt Sync-Status, Latenzwerte, Fehlercodes und ermöglicht nachvollziehbare Replays ohne manuelles SQL in Produktion.
+
+## Architekturentscheidungen (ADRs)
+
+### ADR-01: Transactional Outbox statt direkter Folgesystem-Aufrufe
+Änderungen und ausgehende Benachrichtigungen werden in **derselben PostgreSQL-Transaktion** in eine `outbox_events`-Tabelle geschrieben. Ein Worker versendet sie mit Backoff. Trade-off: leichte Eventual Consistency (Sekunden) gegen deutlich höhere Ausfallsicherheit ohne verlorene Updates.
+
+### ADR-02: Schema-gesteuertes Parsing
+Spaltenpositionen, Längen, Datentypen und Regeln liegen in versionierten Definitionen statt in fragilen `substring()`-Ketten — so können Formatversionen v1 und v2 parallel betrieben werden.
+
+### ADR-03: Maskiertes Audit-Log von Anfang an
+Jeder Import, Validierungsfehler und Replay protokolliert Akteur, Zeitstempel, Correlation-ID und Prüfsumme, während sensible Felder in Logs und UI maskiert bleiben.
+
+## Geplante Lieferobjekte
+
+- [ ] Synthetischer Fixed-Width-Generator (optional als **GnuCOBOL**-Container für realistische HR-/Payroll-Extrakte).
+- [ ] Spring-Boot-4-Gateway mit OpenAPI, JWT/RBAC, Outbox-Worker und OpenTelemetry-Traces.
+- [ ] React-19-/TypeScript-Operations-Dashboard mit Job-Metriken und DLQ-Replay.
+- [ ] ADRs, grüne CI-Badges und ein kurzes 60-Sekunden-Demo-Video.

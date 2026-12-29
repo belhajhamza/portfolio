@@ -1,0 +1,63 @@
+---
+projectKey: "agriops-v2"
+locale: "en"
+order: 1
+title: "AgriOps v2"
+subtitle: "Modernizing My Master’s PFE Into a CI-Verified Full-Stack Reference App"
+category: "Full-Stack Rebuild"
+status: "in_progress"
+statusLabel: "In Rebuild"
+timeframe: "06/2024 – 10/2024 · v2: Q1 2027"
+summary: "Rebuilding my Master’s graduation project (agricultural data management & e-commerce, originally 95% automated test coverage) with strict TypeScript, PostgreSQL, Docker Compose, and public CI badges."
+highlights:
+  - "Turns a resume claim (95% automated test coverage) into a public, inspectable CI pipeline."
+  - "Upgrades frontend and backend contracts to strict TypeScript + OpenAPI 3.1."
+  - "Adds Flyway migrations, indexed PostgreSQL queries, and one-command Docker Compose startup."
+  - "Pairs unit and Testcontainers integration tests with end-to-end Playwright smoke checks."
+stack:
+  - "React 19"
+  - "TypeScript"
+  - "Spring Boot 4"
+  - "PostgreSQL"
+  - "Flyway"
+  - "Docker Compose"
+  - "JUnit 5"
+  - "Testcontainers"
+  - "Playwright"
+  - "GitHub Actions"
+diagram: "agriops"
+---
+
+> **Transparency Note:** The original **Agricultural Management & E-Commerce Platform** was completed as my Master’s graduation project (`06/2024 – 10/2024`) with React.js, Node.js, and REST APIs at 95% automated test coverage. **AgriOps v2** is my clean-room 2026–2027 rebuild so recruiters can inspect live code, CI test runs, and deployment quality directly on GitHub.
+
+## Problem & Context
+
+Agricultural operators and small distributors often juggle inventory, seasonal pricing, and order tracking across disconnected spreadsheets. My original graduation project unified operational data management and e-commerce behind a responsive web app and REST API.
+
+However, a PDF line claiming *"95% automated test coverage"* is hard for a hiring manager in 2027 to trust without seeing the tests, the pipeline, and the running product.
+
+## Scope & Key Constraints
+
+- **Reproducible in one command:** `docker compose up` must boot PostgreSQL, run Flyway migrations, seed realistic demo data, and serve the API and frontend.
+- **Strict API contracts:** No untyped JSON payloads crossing boundaries; request/response DTOs validated on both client and server.
+- **Real database testing:** Integration tests run against a real PostgreSQL container via **Testcontainers** rather than hiding SQL issues behind an in-memory mock DB.
+- **Clean scope:** Prioritize core workflows (inventory, orders, filtering, auth, audit fields) over flashy unfinished features.
+
+## Key Engineering Tradeoffs
+
+| Decision | Chosen Option | Alternative Rejected | Why |
+| :--- | :--- | :--- | :--- |
+| **Backend for v2** | Spring Boot (Java 21/25) | Keeping Node.js/Express | Aligns my portfolio deeply around my strongest enterprise lane (Java/Spring) in Germany. |
+| **Database** | PostgreSQL + Flyway | MongoDB | Orders, inventory reservations, and stock ledger updates benefit strongly from ACID transactions and explicit migrations. |
+| **Test Strategy** | Testcontainers + Playwright smoke tests | High-count shallow mocks | Fewer brittle mocks, stronger confidence in actual SQL queries and critical user journeys. |
+
+## Verification Plan (Before Marking "Shipped")
+
+- [ ] Green GitHub Actions workflow running compile, lint, typecheck, unit tests, and Testcontainers integration suite.
+- [ ] Public coverage report link confirming backend and critical frontend module coverage.
+- [ ] Live demo deployed with seeded demo credentials and a 45-second walkthrough GIF.
+- [ ] OpenAPI documentation served and linked directly from the README.
+
+## Next Step After Ship
+
+Add a lightweight benchmark note comparing indexed vs. unindexed product-search queries (`EXPLAIN ANALYZE`) to demonstrate practical SQL optimization—mirroring the query tuning work I performed at Sopra HR Software.

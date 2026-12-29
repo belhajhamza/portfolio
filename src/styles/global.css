@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-muted: #f2f4f3;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #64748b;
+  --border: #e2e8e6;
+  --accent: #0f5f66;
+  --accent-strong: #0b4a50;
+  --accent-soft: #e6f2f3;
+  --status-shipped-bg: #e6f4ee;
+  --status-shipped-ink: #115e3f;
+  --status-progress-bg: #fef4e2;
+  --status-progress-ink: #8a5308;
+  --status-blueprint-bg: #eef2f6;
+  --status-blueprint-ink: #334155;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c1214;
+  --surface: #131c20;
+  --surface-muted: #192429;
+  --ink: #f1f5f4;
+  --ink-muted: #cbd5d4;
+  --ink-subtle: #94a3a6;
+  --border: #25343a;
+  --accent: #4ec0ca;
+  --accent-strong: #72d2da;
+  --accent-soft: #143238;
+  --status-shipped-bg: #103227;
+  --status-shipped-ink: #6ee7b7;
+  --status-progress-bg: #36250c;
+  --status-progress-ink: #fcd34d;
+  --status-blueprint-bg: #1e2932;
+  --status-blueprint-ink: #cbd5e1;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--ink);
+  }
+}
+
+/* Editorial prose styling for MDX case studies */
+.case-prose {
+  color: var(--ink-muted);
+  line-height: 1.75;
+  font-size: 1.02rem;
+}
+
+.case-prose h2 {
+  color: var(--ink);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 2.5rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.case-prose h3 {
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1.65rem;
+  margin-bottom: 0.5rem;
+}
+
+.case-prose p {
+  margin-bottom: 1rem;
+}
+
+.case-prose ul,
+.case-prose ol {
+  margin-bottom: 1.15rem;
+  padding-left: 1.35rem;
+}
+
+.case-prose ul {
+  list-style-type: disc;
+}
+
+.case-prose ol {
+  list-style-type: decimal;
+}
+
+.case-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.case-prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.case-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  padding: 0.12rem 0.38rem;
+  color: var(--ink);
+}
+
+.case-prose blockquote {
+  border-left: 3px solid var(--accent);
+  background-color: var(--surface-muted);
+  padding: 0.85rem 1.1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 1.4rem 0;
+  color: var(--ink);
+}
+
+.case-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0 1.5rem;
+  font-size: 0.92rem;
+}
+
+.case-prose th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  background-color: var(--surface-muted);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+}
+
+.case-prose td {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+
+/* Crisp 1-page print stylesheet for /cv and /de/cv */
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 13mm;
+  }
+
+  :root,
+  :root[data-theme="dark"] {
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-muted: #f5f7f7 !important;
+    --ink: #0f172a !important;
+    --ink-muted: #334155 !important;
+    --ink-subtle: #475569 !important;
+    --border: #d5dcda !important;
+    --accent: #0f5f66 !important;
+    --accent-soft: #eaf3f4 !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 9.4pt !important;
+    line-height: 1.38 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .cv-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    background: #ffffff !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

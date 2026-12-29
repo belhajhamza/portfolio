@@ -1,0 +1,63 @@
+---
+projectKey: "agriops-v2"
+locale: "de"
+order: 1
+title: "AgriOps v2"
+subtitle: "Modernisierung meiner Masterarbeit zur CI-geprüften Full-Stack-Referenz"
+category: "Full-Stack-Rebuild"
+status: "in_progress"
+statusLabel: "Im Aufbau"
+timeframe: "06/2024 – 10/2024 · v2: Q1 2027"
+summary: "Neuaufbau meiner Masterarbeit (Agrardaten-Management & E-Commerce, ursprünglich 95 % automatisierte Testabdeckung) mit striktem TypeScript, PostgreSQL, Docker Compose und öffentlichen CI-Checks."
+highlights:
+  - "Macht eine Lebenslauf-Aussage (95 % Testabdeckung) über eine öffentliche CI-Pipeline überprüfbar."
+  - "Hebt Frontend- und API-Verträge auf striktes TypeScript und OpenAPI 3.1."
+  - "Ergänzt Flyway-Migrationen, indizierte PostgreSQL-Abfragen und Docker-Compose-Start per Einzelbefehl."
+  - "Kombiniert Unit- und Testcontainers-Integrationstests mit Playwright-Smoke-Checks."
+stack:
+  - "React 19"
+  - "TypeScript"
+  - "Spring Boot 4"
+  - "PostgreSQL"
+  - "Flyway"
+  - "Docker Compose"
+  - "JUnit 5"
+  - "Testcontainers"
+  - "Playwright"
+  - "GitHub Actions"
+diagram: "agriops"
+---
+
+> **Transparenzhinweis:** Die ursprüngliche **Agrardaten- & E-Commerce-Plattform** entstand als Masterarbeit (`06/2024 – 10/2024`) mit React.js, Node.js und REST-APIs bei 95 % automatisierter Testabdeckung. **AgriOps v2** ist mein sauberer Neuaufbau für 2026–2027, damit Recruiter Code, CI-Tests und Deployment direkt auf GitHub prüfen können.
+
+## Problem & Kontext
+
+Landwirtschaftliche Betriebe und kleinere Händler verwalten Bestände, saisonale Preise und Bestellungen häufig in getrennten Tabellen. Meine ursprüngliche Abschlussarbeit bündelte Datenverwaltung und E-Commerce über eine responsive Web-Oberfläche und REST-API.
+
+Eine Zeile im Lebenslauf mit *„95 % automatisierte Testabdeckung“* lässt sich 2027 jedoch schwer belegen, solange Tests, Pipeline und laufendes System nicht öffentlich einsehbar sind.
+
+## Umfang & technische Leitplanken
+
+- **Reproduzierbar per Einzelbefehl:** `docker compose up` startet PostgreSQL, führt Flyway-Migrationen aus, lädt Beispieldaten und startet API sowie Frontend.
+- **Strikte API-Verträge:** Keine untypisierten JSON-Payloads an Systemgrenzen; DTO-Validierung auf Client- und Serverseite.
+- **Echte Datenbanktests:** Integrationstests laufen gegen einen echten PostgreSQL-Container über **Testcontainers** statt hinter In-Memory-Mocks.
+- **Fokussierter Umfang:** Klare Kernprozesse (Bestände, Bestellungen, Filterung, Authentifizierung, Audit-Felder) statt unfertiger Nebenfunktionen.
+
+## Zentrale Architekturentscheidungen
+
+| Entscheidung | Gewählte Lösung | Verworfene Alternative | Begründung |
+| :--- | :--- | :--- | :--- |
+| **Backend für v2** | Spring Boot (Java 21/25) | Weiterhin Node.js/Express | Schärft mein Profil klar auf meinen stärksten Enterprise-Bereich (Java/Spring) in Deutschland. |
+| **Datenbank** | PostgreSQL + Flyway | MongoDB | Bestellungen, Lagerreservierungen und Buchungen profitieren von ACID-Transaktionen und klaren Migrationen. |
+| **Teststrategie** | Testcontainers + Playwright-Smoke-Tests | Reine Mock-Tests | Weniger fragile Mocks, höhere Verlässlichkeit bei echten SQL-Abfragen und Kern-Workflows. |
+
+## Checkliste bis zum Status „Live“
+
+- [ ] Grüne GitHub-Actions-Pipeline (Build, Lint, Typecheck, Unit-Tests, Testcontainers-Suite).
+- [ ] Öffentlicher Coverage-Bericht für Backend- und kritische Frontend-Module.
+- [ ] Live-Demo mit vorbereiteten Testdaten und kurzem 45-Sekunden-Walkthrough.
+- [ ] OpenAPI-Dokumentation direkt aus der README verlinkt.
+
+## Nächster Schritt nach Release
+
+Ein kurzer Benchmark-Vergleich zwischen indizierten und nicht indizierten Suchabfragen (`EXPLAIN ANALYZE`), um praktische SQL-Optimierung nachvollziehbar zu zeigen.

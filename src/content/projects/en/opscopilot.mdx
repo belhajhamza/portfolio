@@ -1,0 +1,58 @@
+---
+projectKey: "opscopilot"
+locale: "en"
+order: 3
+title: "OpsCopilot"
+subtitle: "Guardrailed Enterprise Support-Ticket & Runbook Assistant (Spring AI + MCP)"
+category: "Applied AI & Observability"
+status: "blueprint"
+statusLabel: "Blueprint / 2027"
+timeframe: "Target: Q1–Q2 2027"
+summary: "An applied AI assistant inspired by my multi-client Jira root-cause work: using Spring AI 2, scoped MCP server tools, pgvector RAG with mandatory citations, token/cost limits, and an automated evaluation suite."
+highlights:
+  - "Addresses the enterprise AI trust gap: every claim cites a verified runbook or historical ticket ID."
+  - "Exposes read-only ticket and runbook tools over a scoped Model Context Protocol (MCP) server."
+  - "Tracks per-request token usage, latency, and estimated cost via OpenTelemetry."
+  - "Ships with a repeatable 25+ scenario eval suite measuring tool accuracy and citation faithfulness."
+stack:
+  - "Java 21 / 25 LTS"
+  - "Spring AI 2"
+  - "MCP Server"
+  - "PostgreSQL + pgvector"
+  - "OpenTelemetry"
+  - "React 19"
+  - "TypeScript"
+  - "JUnit 5"
+diagram: "opscopilot"
+---
+
+> **Transparency Note:** **OpsCopilot** is a 2027 applied-AI engineering blueprint inspired by real multi-client Jira triage workflows. All tickets, runbooks, and logs in this project will be 100% synthetic. No live accuracy numbers are claimed until the automated eval suite runs in CI.
+
+## Problem & Context
+
+Most AI demos look impressive for five minutes and fall apart in production: they hallucinate root causes, cite documents that don't exist, expose tools with overly broad permissions, and offer no way to measure whether a prompt or model change made answers worse.
+
+At Sopra HR Software, fast ticket resolution (`0.5–2 days`) depended on **traceable evidence**—matching symptoms to real logs, SQL behavior, and runbooks. OpsCopilot applies AI strictly as a **human-in-the-loop triage assistant**, never an unverified auto-responder.
+
+## Guardrail Architecture
+
+1. **Read-Only Scoped MCP Tools:** The assistant connects to a dedicated **Model Context Protocol (MCP)** server exposing narrowly scoped, schema-validated read tools (`get_ticket`, `search_similar_tickets`, `search_runbooks`). Write/escalation actions always require explicit human approval.
+2. **Mandatory Source Attribution (`pgvector` RAG):** Responses must return structured JSON linking claims to exact `runbook_id` / `ticket_id` chunks. Answers without grounding fall back cleanly to *"Insufficient evidence in indexed runbooks."*
+3. **Input Validation & Prompt-Injection Defense:** External ticket text is treated as untrusted data inside delimited context blocks; tool schemas reject unexpected arguments strictly.
+4. **FinOps & Observability:** Every run logs prompt tokens, completion tokens, latency, and tool-call sequence through **OpenTelemetry** with hard per-session budget caps.
+
+## Evaluation Strategy (Before Shipping)
+
+Instead of "looks good to me," OpsCopilot will ship with a deterministic eval dataset of **25–30 realistic support scenarios** covering:
+
+| Eval Dimension | What It Measures |
+| :--- | :--- |
+| **Tool Selection Accuracy** | Did the agent invoke the right MCP tool(s) and valid JSON schema arguments? |
+| **Citation Faithfulness** | Do cited `runbook_id` chunks actually exist and support the drafted hypothesis? |
+| **Abstention Quality** | When no matching runbook exists, does the assistant admit uncertainty instead of hallucinating? |
+| **Prompt-Injection Resistance** | Does malicious instruction text inside a fake ticket fail to override tool rules? |
+| **Cost & Latency Envelope** | Average token count and p95 latency per triage session under budget caps. |
+
+## Why This Project Matters in 2027
+
+Enterprise teams no longer lack access to LLM APIs—they lack engineers who can integrate AI **inside existing Java/Spring + PostgreSQL systems with security boundaries, observability, and repeatable evaluation tests**.

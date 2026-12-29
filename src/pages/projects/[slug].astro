@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectView from '../../components/views/ProjectView.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', (entry) => entry.data.locale === 'en');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.projectKey },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<ProjectView locale="en" entry={entry} />

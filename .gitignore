@@ -1,0 +1,17 @@
+# Build outputs
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Environment & secrets (never commit account IDs, tokens, or API keys)
+.env
+.env.*
+.dev.vars
+.wrangler/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,180 @@
+---
+import '../styles/global.css';
+import { getLocalePath, getSwitchLocalePath, ui, type Locale } from '../i18n/ui';
+import { siteLinks } from '../data/profile';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+}
+
+const { locale, title, description } = Astro.props;
+const t = ui[locale];
+const pageTitle = title ?? t.siteTitle;
+const pageDescription = description ?? t.siteDescription;
+const otherLocale: Locale = locale === 'en' ? 'de' : 'en';
+const switchHref = getSwitchLocalePath(Astro.url.pathname, otherLocale);
+const homeHref = getLocalePath(locale, '/');
+const cvHref = getLocalePath(locale, '/cv');
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:locale" content={locale === 'de' ? 'de_DE' : 'en_US'} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.dataset.theme = saved;
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header
+      class="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md"
+    >
+      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+        <a
+          href={homeHref}
+          class="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--ink)] transition hover:text-[var(--accent)]"
+        >
+          <span
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-bold tracking-tight text-white dark:text-[#0c1214]"
+          >
+            HB
+          </span>
+          <span class="hidden text-sm sm:inline">Hamza Belhaj</span>
+        </a>
+
+        <nav class="flex items-center gap-1 sm:gap-5" aria-label="Primary">
+          <a
+            href={`${homeHref}#projects`}
+            class="hidden rounded-md px-2 py-1 text-sm text-[var(--ink-muted)] transition hover:text-[var(--ink)] md:inline-block"
+          >
+            {t.nav.projects}
+          </a>
+          <a
+            href={`${homeHref}#experience`}
+            class="hidden rounded-md px-2 py-1 text-sm text-[var(--ink-muted)] transition hover:text-[var(--ink)] md:inline-block"
+          >
+            {t.nav.experience}
+          </a>
+          <a
+            href={`${homeHref}#stack`}
+            class="hidden rounded-md px-2 py-1 text-sm text-[var(--ink-muted)] transition hover:text-[var(--ink)] md:inline-block"
+          >
+            {t.nav.stack}
+          </a>
+          <a
+            href={cvHref}
+            class="rounded-md px-2.5 py-1 text-sm font-medium text-[var(--ink-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+          >
+            {t.nav.cv}
+          </a>
+          <a
+            href={`${homeHref}#contact`}
+            class="hidden rounded-md px-2.5 py-1 text-sm font-medium text-[var(--ink-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] sm:inline-block"
+          >
+            {t.nav.contact}
+          </a>
+
+          <div class="ml-1 flex items-center gap-1.5 border-l border-[var(--border)] pl-3">
+            <a
+              href={switchHref}
+              class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 font-mono text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              aria-label={`Switch language to ${otherLocale.toUpperCase()}`}
+            >
+              {otherLocale.toUpperCase()}
+            </a>
+            <button
+              id="theme-toggle"
+              type="button"
+              class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              aria-label={t.toggleTheme}
+              title={t.toggleTheme}
+            >
+              <svg class="h-3.5 w-3.5 dark-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <svg class="hidden h-3.5 w-3.5 light-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="no-print border-t border-[var(--border)] bg-[var(--surface)]">
+      <div class="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-8 text-sm text-[var(--ink-subtle)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div>
+          <p class="font-medium text-[var(--ink)]">{t.footer.rights}</p>
+          <p class="mt-0.5 text-xs">{t.footer.builtWith}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+          <a href={siteLinks.github} target="_blank" rel="noopener noreferrer" class="transition hover:text-[var(--accent)]">
+            GitHub
+          </a>
+          <a href={siteLinks.linkedin} target="_blank" rel="noopener noreferrer" class="transition hover:text-[var(--accent)]">
+            LinkedIn
+          </a>
+          <a href={`mailto:${siteLinks.email}`} class="transition hover:text-[var(--accent)]">
+            {siteLinks.email}
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        const syncIcons = () => {
+          const isDark = document.documentElement.dataset.theme === 'dark';
+          const moon = btn?.querySelector('.dark-icon');
+          const sun = btn?.querySelector('.light-icon');
+          if (moon && sun) {
+            moon.classList.toggle('hidden', isDark);
+            sun.classList.toggle('hidden', !isDark);
+          }
+        };
+        syncIcons();
+        btn?.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch {}
+          syncIcons();
+        });
+      })();
+    </script>
+  </body>
+</html>

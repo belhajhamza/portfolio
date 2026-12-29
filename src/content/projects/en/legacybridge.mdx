@@ -1,0 +1,69 @@
+---
+projectKey: "legacybridge"
+locale: "en"
+order: 2
+title: "LegacyBridge"
+subtitle: "COBOL / Fixed-Width Batch to Modern REST Integration Gateway"
+category: "Enterprise Integration · Flagship"
+status: "blueprint"
+statusLabel: "Blueprint / Next Build"
+timeframe: "Target: Q1 2027"
+summary: "A clean-room integration gateway modeled on real HR/payroll modernization challenges: wrapping fixed-width legacy records behind versioned OpenAPI REST endpoints, idempotency, retry/DLQ queues, audit logs, and a React + TypeScript operations dashboard."
+highlights:
+  - "Demonstrates Anti-Corruption Layer design separating legacy formats from modern domain APIs."
+  - "Built-in reliability: idempotency keys, transactional outbox, exponential retries, and Dead-Letter Queue (DLQ) replay."
+  - "Role-based access control (JWT/RBAC) and OpenTelemetry tracing across every ingestion batch."
+  - "Operations UI to inspect sync runs, failed rows, validation diffs, and safe manual replays."
+stack:
+  - "Java 21 / 25 LTS"
+  - "Spring Boot 4"
+  - "Spring Security"
+  - "PostgreSQL"
+  - "React 19"
+  - "TypeScript"
+  - "OpenAPI 3.1"
+  - "OpenTelemetry"
+  - "Testcontainers"
+  - "Docker"
+diagram: "legacybridge"
+---
+
+> **Transparency Note:** **LegacyBridge** is my flagship portfolio architecture specification inspired by the integration challenges I experienced working on REST wrappers over COBOL systems at Sopra HR Software. **Zero proprietary code, schemas, or client data are used.** All HR/payroll payloads are synthetic fixed-width records generated for this project.
+
+## Problem & Context
+
+Across European banking, insurance, payroll, and public-sector systems, core business logic still runs reliably in COBOL or legacy batch platforms. Replacing those systems overnight is risky and prohibitively expensive—so engineering teams wrap them with modern integration gateways first.
+
+In real production integrations, the hard part is rarely *"return JSON from an endpoint."* The hard part is handling **malformed legacy rows, duplicate batch deliveries, partial failures, strict audit requirements, and safe manual replay**.
+
+## Architectural Goals
+
+1. **Anti-Corruption Layer (ACL):** Translate positional fixed-width records (`CHAR`/`PIC`-style layouts) into strongly typed domain DTOs with explicit validation errors—never leaking legacy field quirks to downstream consumers.
+2. **Idempotent Ingestion:** Compute deterministic checksums per record and batch so re-uploading a batch never creates duplicate payroll/employee mutations.
+3. **Failure Isolation:** Valid rows commit cleanly while malformed rows route to a **Dead-Letter Queue (DLQ)** table with exact column offset, raw snippet (masked where sensitive), and error reason.
+4. **Operational Visibility:** A focused React + TypeScript dashboard lets support engineers inspect run status, latency percentiles, DLQ error codes, and trigger auditable replays without touching production SQL manually.
+
+## Key Design Decisions (ADRs)
+
+### ADR-01: Transactional Outbox Over Direct Downstream Calls
+When a legacy record updates state in PostgreSQL, downstream webhook/API notifications are written into an `outbox_events` table in the **same transaction**. A background worker publishes them with exponential backoff. Tradeoff: slightly higher write complexity and eventual consistency (seconds), in exchange for zero silent lost updates when a downstream service is briefly unavailable.
+
+### ADR-02: Schema-Driven Positional Parsing
+Parsing rules live in declarative versioned layout definitions (start offset, length, type, format, validation constraints) rather than brittle hardcoded `substring()` chains. When a legacy export changes from v1 to v2, both formats can coexist side by side during rollout.
+
+### ADR-03: Masked Audit Trail by Design
+Every ingestion, validation failure, and manual replay records actor, timestamp, correlation ID, and record checksum—while masking sensitive fields in logs and UI views.
+
+## Failure Modes & Test Matrix
+
+- **Duplicate batch uploaded twice** → zero duplicate downstream events; returns HTTP `200` with idempotent replay metadata.
+- **Corrupt numeric/date field at offset 42** → row quarantined in DLQ; remaining batch rows succeed.
+- **Downstream consumer returns `503` for 30s** → outbox retries with backoff + jitter; OpenTelemetry trace links initial ingestion to eventual delivery.
+- **Unauthorized replay attempt** → rejected (`403 Forbidden`) by Spring Security RBAC policy.
+
+## Planned Deliverables
+
+- [ ] Synthetic fixed-width batch generator (optional **GnuCOBOL** container generating realistic HR/payroll extracts).
+- [ ] Spring Boot 4 gateway with OpenAPI docs, JWT/RBAC, outbox worker, and OpenTelemetry traces.
+- [ ] React 19 + TypeScript operations dashboard showing run metrics and DLQ replay flow.
+- [ ] Architecture Decision Records (ADRs), CI badges, and a 60-second demo walkthrough.

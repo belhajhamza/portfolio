@@ -1,0 +1,58 @@
+---
+projectKey: "opscopilot"
+locale: "de"
+order: 3
+title: "OpsCopilot"
+subtitle: "Abgesicherter Enterprise-Ticket- & Runbook-Assistent (Spring AI + MCP)"
+category: "Applied AI & Observability"
+status: "blueprint"
+statusLabel: "Konzept / 2027"
+timeframe: "Ziel: Q1–Q2 2027"
+summary: "Ein Applied-AI-Assistent, inspiriert von meiner Multi-Client-Jira-Analyse: mit Spring AI 2, eingeschränkten MCP-Tools, pgvector-RAG mit Pflicht-Quellenangaben, Token-/Kostenlimits und automatisierter Eval-Suite."
+highlights:
+  - "Adressiert das KI-Vertrauensproblem: jede Aussage verweist auf eine konkrete Runbook- oder Ticket-ID."
+  - "Stellt schreibgeschützte Ticket- und Runbook-Tools über einen abgesicherten MCP-Server bereit."
+  - "Erfasst Token-Verbrauch, Latenz und geschätzte Kosten pro Anfrage über OpenTelemetry."
+  - "Beinhaltet eine wiederholbare Eval-Suite (25–30 Szenarien) für Tool-Auswahl und Quellentreue."
+stack:
+  - "Java 21 / 25 LTS"
+  - "Spring AI 2"
+  - "MCP-Server"
+  - "PostgreSQL + pgvector"
+  - "OpenTelemetry"
+  - "React 19"
+  - "TypeScript"
+  - "JUnit 5"
+diagram: "opscopilot"
+---
+
+> **Transparenzhinweis:** **OpsCopilot** ist ein Applied-AI-Architekturkonzept für 2027, inspiriert von realen Multi-Client-Jira-Triage-Prozessen. Alle Tickets, Runbooks und Logs sind zu 100 % synthetisch. Konkrete Trefferquoten werden erst veröffentlicht, sobald die automatisierte Eval-Suite in CI läuft.
+
+## Problem & Kontext
+
+Viele KI-Demos wirken fünf Minuten lang beeindruckend und scheitern im Betrieb: Sie erfinden Ursachen, zitieren nicht existierende Dokumente, erhalten zu weitreichende Tool-Rechte und lassen sich kaum objektiv testen.
+
+Bei Sopra HR Software basierte die schnelle Ticket-Lösung (`0,5–2 Tage`) auf **nachprüfbaren Belegen** — Logs, SQL-Verhalten und Runbooks. OpsCopilot setzt KI bewusst nur als **Human-in-the-Loop-Assistent** ein, niemals als unkontrollierten Auto-Responder.
+
+## Sicherheits- & Qualitätsarchitektur
+
+1. **Schreibgeschützte MCP-Tools:** Verbindung über einen **Model Context Protocol (MCP)**-Server mit eng abgegrenzten, schema-validierten Lesetools (`get_ticket`, `search_similar_tickets`, `search_runbooks`). Änderungen erfordern immer menschliche Freigabe.
+2. **Pflicht-Quellenangaben (`pgvector`-RAG):** Strukturierte Antworten referenzieren exakte `runbook_id`- / `ticket_id`-Abschnitte. Fehlt die Grundlage, lautet die Antwort klar: *„Keine ausreichende Evidenz in den indexierten Runbooks.“*
+3. **Eingabevalidierung & Prompt-Injection-Schutz:** Ticket-Texte werden als nicht vertrauenswürdige Daten isoliert; Tool-Schemas lehnen unerwartete Parameter strikt ab.
+4. **FinOps & Observability:** Token-Zahl, Latenz und Tool-Aufrufketten werden per **OpenTelemetry** mit harten Session-Budgets erfasst.
+
+## Evaluationsstrategie (vor Veröffentlichung)
+
+Statt Bauchgefühl prüft ein festes Dataset aus **25–30 realistischen Support-Fällen**:
+
+| Eval-Dimension | Messziel |
+| :--- | :--- |
+| **Tool-Auswahl** | Wurde das richtige MCP-Tool mit gültigen JSON-Parametern aufgerufen? |
+| **Quellentreue** | Existieren die zitierten `runbook_id`-Abschnitte und stützen sie die Hypothese wirklich? |
+| **Unsicherheits-Verhalten** | Gibt der Assistent fehlende Evidenz ehrlich zu, statt zu halluzinieren? |
+| **Prompt-Injection-Resistenz** | Scheitern eingebettete Anweisungen in einem manipulierten Test-Ticket? |
+| **Kosten & Latenz** | Durchschnittliche Token-Zahl und p95-Latenz pro Analyse im Budget. |
+
+## Warum dieses Projekt 2027 zählt
+
+Unternehmen fehlt es nicht mehr an LLM-APIs — ihnen fehlen Entwickler, die KI **sicher in bestehende Java-/Spring- und PostgreSQL-Landschaften mit Guardrails, Observability und wiederholbaren Tests integrieren**.
